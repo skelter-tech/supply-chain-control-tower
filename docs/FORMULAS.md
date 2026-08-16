@@ -102,6 +102,38 @@ sem demanda não atendida — ASSUMPTION documentada, não indefinido).
 
 ---
 
+## FORMULA_OPERATIONAL_RISK_SCORE_V1
+
+**Definição:** score explicável de 0 a 100, combinação ponderada de 6
+fatores normalizados em [0,1]. **Não é uma probabilidade estatística.**
+
+| Fator | Peso | Normalização |
+|---|---:|---|
+| Urgência (proximidade da ruptura) | 0.30 | `1 - firstStockoutHour / horizonHours` |
+| Classe ABC | 0.20 | A=1.0, B=0.6, C=0.3 |
+| Exposição a promoção ativa | 0.15 | 1 se há promoção na loja+SKU, senão 0 |
+| Margem em risco | 0.20 | `margem / (margem + 500)` (satura suave) |
+| Nº de lojas afetadas pelo mesmo SKU | 0.10 | `min(1, lojas_afetadas / 5)` |
+| Falta de substituto na rede | 0.05 | `1 - min(1, excedente_outros_nós / 200)` |
+
+**Premissas (ASSUMPTION):** as constantes de referência (500 para margem,
+200 unidades para excedente, 5 lojas) saturam cada fator perto de 1 e
+foram escolhidas para produzir scores plausíveis no dataset sintético do
+MVP — não vêm de nenhuma fonte externa. `excedente_outros_nós` é a soma de
+`max(0, onHand - reserved - safetyStock)` em todos os nós da rede **exceto**
+a própria loja em risco.
+
+**Casos de borda:** score sempre arredondado para inteiro em [0,100]. Cada
+fator é individualmente clampado em [0,1] antes de ponderar.
+
+**Implementação:** `src/domain/metrics/operationalRiskScore.ts`
+
+**Uso no M3:** só é calculado para combinações loja-SKU que já romperam na
+simulação "Do Nothing" (`lostSalesUnits > 0`) — não é uma previsão
+independente, é a leitura estruturada do resultado da simulação.
+
+---
+
 ## Fórmulas de geração sintética (M1, não simulação)
 
 `FORMULA_SAFETY_STOCK_V1` e `FORMULA_ABC_CLASSIFICATION_V1` (acima) também
