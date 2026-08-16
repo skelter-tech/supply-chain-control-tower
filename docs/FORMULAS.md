@@ -61,3 +61,49 @@ contagem de SKU), ordenando do maior para o menor valor anualizado.
 **Uso no M1:** classificação é sempre calculada a partir da demanda e do
 preço já gerados (nunca atribuída como parâmetro de geração), para não
 inverter causa e efeito.
+
+---
+
+## FORMULA_LOST_SALES_V1
+
+**Definição:** `lost_sales_units = max(0, demand_units - available_inventory)`,
+calculado a cada bucket horário. `available_inventory` já é
+`on_hand - reserved` (não negativo).
+
+**Unidade:** unidades de produto, por hora, somável.
+
+**Casos de borda:** `available_inventory` negativo é tratado como zero
+antes da subtração.
+
+**Implementação:** `src/domain/metrics/lostSales.ts`
+
+---
+
+## FORMULA_LOST_REVENUE_V1 / FORMULA_LOST_MARGIN_V1
+
+**Definição:** `lost_revenue = lost_sales_units * selling_price` ·
+`lost_gross_margin = lost_sales_units * unit_margin`.
+
+**Casos de borda:** `lost_sales_units` negativo é tratado como zero (não
+deveria ocorrer, mas a função protege mesmo assim).
+
+**Implementação:** `src/domain/metrics/lostSales.ts`
+
+---
+
+## FORMULA_FILL_RATE_V1
+
+**Definição:** `fill_rate = fulfilled_demand_units / total_demand_units`
+
+**Casos de borda:** `total_demand_units <= 0` → retorna `1` (sem demanda,
+sem demanda não atendida — ASSUMPTION documentada, não indefinido).
+
+**Implementação:** `src/domain/metrics/fillRate.ts`
+
+---
+
+## Fórmulas de geração sintética (M1, não simulação)
+
+`FORMULA_SAFETY_STOCK_V1` e `FORMULA_ABC_CLASSIFICATION_V1` (acima) também
+são usadas dentro dos geradores do M1 para produzir dados realistas — a
+mesma fórmula, dois contextos de uso (geração e simulação).

@@ -1,63 +1,57 @@
 # Status
 
-## Marco atual: M1 — Mundo sintético
+## Marco atual: M2 — Simulação baseline 72h
 
 **Status: COMPLETE**
 
 ### Entregue
 
-- PRNG seedado local (`src/simulation/random/seededRandom.ts`, mulberry32 +
-  hash de seed textual): mesma seed = mesma sequência, testado.
-- Entidades de domínio completas (`src/domain/entities`): Product, Store,
-  DistributionCenter, Supplier, InventoryPosition, DemandProfile,
-  Promotion, InboundOrder, DisruptionEvent, Region, Category.
-- `FORMULA_SAFETY_STOCK_V1` e `FORMULA_ABC_CLASSIFICATION_V1`, com testes e
-  entrada em `docs/FORMULAS.md` (definição, premissas, casos de borda).
-- Geradores determinísticos (`src/data/generators`): rede (2 DCs, 30 lojas
-  com capacityClass S/M/L ponderado), 8 fornecedores (Alfa Supply como
-  fornecedor primário/dominante), 360 SKUs em 6 categorias com margem
-  correlacionada por categoria, demanda por loja×SKU com cauda longa
-  (poucos SKUs concentram volume), 10-25 promoções em SKUs classe A/B,
-  inventário com safety stock real e mix de lojas doadoras/em risco,
-  pedidos de inbound futuros, evento de disrupção do fornecedor Alfa
-  Supply (atraso de 72h afetando parte do volume programado).
-- `buildWorld(seed)` (`src/data/repositories/worldRepository.ts`) monta o
-  mundo inteiro e valida antes de retornar.
-- Validação de dados (`src/domain/validation/validateWorld.ts`, seção 44 de
-  `ARCHITECTURE.md`): sem IDs órfãos, sem valor negativo, hourlyWeights
-  somando ~1, reliability em [0,1], margem consistente etc.
-- 22 testes cobrindo: reprodutibilidade do PRNG, as duas fórmulas,
-  integridade do mundo gerado (mesma seed = mesmo dataset byte a byte,
-  validação sem violação, disrupção significativa, distribuição ABC nas
-  três classes, contagem de promoções).
+- Amostrador de Poisson determinístico (`src/simulation/demand/poissonSampler.ts`):
+  base da geração de demanda horária, sempre não-negativo, testado por
+  convergência de média.
+- Realização de demanda pré-computada UMA vez por seed
+  (`src/simulation/demand/demandRealization.ts`): "Do Nothing" e o futuro
+  "Recommended Plan" (M7) vão consumir exatamente o mesmo mapa, garantindo
+  a integridade de comparação de cenário (seção 21 da espec).
+- Cálculo de chegada efetiva de inbound (`src/simulation/inbound/inboundArrivals.ts`):
+  pedidos `DELAYED` chegam `delayHours` depois do esperado original,
+  `CANCELLED` nunca chega.
+- `FORMULA_LOST_SALES_V1`, `FORMULA_LOST_REVENUE_V1`, `FORMULA_LOST_MARGIN_V1`,
+  `FORMULA_FILL_RATE_V1` — implementadas, testadas, documentadas em
+  `docs/FORMULAS.md`.
+- Motor de simulação horária (`src/simulation/engine/simulateHorizon.ts`):
+  72 ticks, aplica chegadas de inbound, consome demanda pré-computada,
+  nunca deixa `onHand` negativo (invariante verificado em runtime), calcula
+  KPIs agregados (lost sales, lost revenue, lost margin, fill rate, lojas
+  em risco, primeira hora de ruptura).
+- Cenário "Do Nothing" rodado sobre o mundo real do MVP
+  (`DEMO_SUPPLIER_DELAY_001`): a disrupção da Alfa Supply produz efeito
+  operacional mensurável de fato (perda de venda > 0, pelo menos uma loja
+  em risco), não é só um número zerado.
+- 54 testes no total (32 novos neste marco): amostrador, realização de
+  demanda, chegadas de inbound, as 4 fórmulas, motor de simulação
+  (unitário com cenários controlados + integração com o mundo real).
 
 ### Gates
 
 - lint: PASS
-- test: PASS (22/22)
+- test: PASS (54/54)
 - build: PASS
-
-### Bug corrigido durante o marco
-
-`unitMargin` era calculado a partir de `unitCost`/`sellingPrice` **antes**
-de arredondar para centavos, mas os campos armazenados eram os valores já
-arredondados — gerava inconsistência de até alguns centavos, pego pela
-própria validação de dados (seção 44). Corrigido calculando a margem a
-partir dos valores já arredondados. É exatamente o tipo de erro que a
-regra "todo número rastreável até dado + fórmula" existe para pegar.
 
 ### Problemas conhecidos / a refinar
 
-- O tamanho exato da disrupção (spec sugere 100-160 SKUs afetados) está
-  configurado para ficar numa faixa plausível, mas não foi calibrado com
-  precisão contra os números-alvo da seção 3 da espec — isso só faz
-  sentido calibrar visualmente quando M3 (exposição) estiver na tela.
-  Registrado como follow-up, não bloqueia M1.
+- Mesmo item do M1: calibrar com precisão o tamanho da disrupção (100-160
+  SKUs afetados) fica mais fácil visualmente em M3.
+- O motor ainda não modela chegada de inbound em lojas (só em DCs) nem
+  transferências (M4) — é o esperado para "Do Nothing": lojas só
+  consomem do estoque inicial nos próximos 72h se nada for feito.
 
-### Próximo (M2 — simulação baseline 72h)
+### Próximo (M3 — motor de exposição)
 
-- Motor de simulação horária (`src/simulation/engine`).
-- Aplicação de chegadas de inbound e transferências por tick.
-- Geração de demanda determinística por hora (mesma seed = mesma
-  realização em ambos os branches de comparação, seção 21).
-- Cálculo de lost sales, lost margin, KPIs de baseline "Do Nothing".
+- Mapeamento de SKUs/lojas impactados a partir da disrupção (antes de
+  simular: "o que está em risco", não "o que aconteceu").
+- Time-to-stockout, margem em risco, exposição a campanha, Operational
+  Risk Score (seção 9 da espec).
+- Primeira tela de UI que mostra dado real do motor (M6 é quando a UI
+  completa da Control Tower nasce, mas a exposição pode alimentar telas
+  de diagnóstico já em M3/M4).
