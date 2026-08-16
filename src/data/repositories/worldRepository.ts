@@ -12,6 +12,7 @@ import type {
   Supplier,
 } from '../../domain/entities'
 import { classifyAbc, type AbcClassificationResult } from '../../domain/metrics/abcClassification'
+import { aggregateDemandBySku } from '../../domain/metrics/demandAggregation'
 import { validateWorld } from '../../domain/validation/validateWorld'
 import { createRng } from '../../simulation/random/seededRandom'
 import { CATEGORIES } from '../generators/categories'
@@ -48,14 +49,6 @@ export type World = {
   disruption: DisruptionEvent
 }
 
-function aggregateAvgDailyUnitsBySku(demandProfiles: DemandProfile[]): Map<string, number> {
-  const totals = new Map<string, number>()
-  for (const profile of demandProfiles) {
-    totals.set(profile.sku, (totals.get(profile.sku) ?? 0) + profile.avgDailyDemand)
-  }
-  return totals
-}
-
 export function buildWorld(seed: string): World {
   const rng = createRng(seed)
 
@@ -74,12 +67,12 @@ export function buildWorld(seed: string): World {
 
   const baseDemandProfiles = generateDemandProfiles(rng, stores, products, demandWeightBySku)
 
-  const avgDailyUnitsBySku = aggregateAvgDailyUnitsBySku(baseDemandProfiles)
+  const demandAggregateBySku = aggregateDemandBySku(baseDemandProfiles)
   const sellingPriceBySku = new Map(products.map((p) => [p.sku, p.sellingPrice] as const))
   const abcClassification = classifyAbc(
     products.map((p) => ({
       sku: p.sku,
-      avgDailyUnits: avgDailyUnitsBySku.get(p.sku) ?? 0,
+      avgDailyUnits: demandAggregateBySku.get(p.sku)?.totalAvgDailyDemand ?? 0,
       sellingPrice: sellingPriceBySku.get(p.sku) ?? 0,
     })),
   )

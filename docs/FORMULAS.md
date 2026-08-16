@@ -134,6 +134,91 @@ independente, é a leitura estruturada do resultado da simulação.
 
 ---
 
+## FORMULA_DONOR_SURPLUS_V1
+
+**Definição:**
+```
+donor_minimum_units = max(safety_stock, minimum_coverage_hours * avg_hourly_demand)
+donor_surplus = max(0, available_inventory - donor_minimum_units)
+```
+
+**Premissas:** `minimum_coverage_hours = 24` (seção 12 da espec, valor de
+exemplo adotado como default). `avg_hourly_demand` de um CD usa a demanda
+agregada de toda a rede pra aquele SKU (`aggregateDemandBySku`), já que um
+CD não vende direto ao consumidor — representa a velocidade com que o
+buffer do CD seria consumido se tivesse que repor a rede inteira.
+
+**Casos de borda:** nunca negativo. Demanda zero → cobertura mínima em
+unidades é zero, só o safety stock protege.
+
+**Implementação:** `src/optimization/constraints/donorSurplus.ts`
+
+---
+
+## FORMULA_COVERAGE_HOURS_V1
+
+**Definição:** `coverage_hours = (available_units / avg_daily_demand) * 24`
+
+**Casos de borda:** `avg_daily_demand <= 0` → retorna `Infinity` (cobertura
+"indefinidamente alta", não é erro).
+
+**Implementação:** `src/optimization/constraints/donorSurplus.ts`
+
+---
+
+## FORMULA_NETWORK_DISTANCE_V1 / FORMULA_TRANSFER_LEAD_TIME_V1
+
+**Definição:** distância euclidiana entre as coordenadas sintéticas (x,y)
+dos nós. `lead_time_hours = 4 + distancia * 0.05` (base de despacho fixa +
+fator linear).
+
+**Premissas (ASSUMPTION):** coordenadas são um plano abstrato, não
+geografia real — nenhuma API de mapa envolvida (regra de custo zero).
+Constantes calibradas pra que a maior distância possível na rede sintética
+ainda caiba, na maioria dos casos, dentro do horizonte de 72h.
+
+**Implementação:** `src/domain/metrics/networkDistance.ts`
+
+---
+
+## FORMULA_TRANSFER_COST_V1
+
+**Definição:**
+```
+transport_cost = fixed_dispatch_cost + distance * distance_cost_per_unit
+handling_cost = units * unit_handling_cost
+```
+
+**Premissas (ASSUMPTION):** `fixed_dispatch_cost = R$ 80`,
+`distance_cost_per_unit = R$ 0.2`, `unit_handling_cost = R$ 0.6`. Valores
+fictícios calibrados pra criar trade-off genuíno entre distância e margem
+preservada no dataset sintético — não vêm de nenhuma fonte de custo real.
+
+**Implementação:** `src/domain/metrics/transferCost.ts`
+
+---
+
+## FORMULA_NET_TRANSFER_BENEFIT_V1
+
+**Definição:**
+```
+net_transfer_benefit = expected_margin_preserved - transport_cost - handling_cost - estimated_source_risk_cost
+```
+
+**Premissas (ASSUMPTION):** `estimated_source_risk_cost = 0` no MVP — a
+proteção de cobertura do doador (`FORMULA_DONOR_SURPLUS_V1`) já impede
+estruturalmente que o doador fique exposto, então o risco residual do
+doador não é modelado nesta versão. Documentado como simplificação
+consciente, não como lacuna escondida.
+
+**Implementação:** `src/domain/metrics/transferBenefit.ts`
+
+**Uso no M4:** uma transferência com benefício líquido negativo é
+rejeitada com `NEGATIVE_NET_BENEFIT`, salvo constraint estratégica de
+serviço que a sobreponha (não implementada no MVP).
+
+---
+
 ## Fórmulas de geração sintética (M1, não simulação)
 
 `FORMULA_SAFETY_STOCK_V1` e `FORMULA_ABC_CLASSIFICATION_V1` (acima) também

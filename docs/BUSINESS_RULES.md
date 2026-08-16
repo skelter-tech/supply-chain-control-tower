@@ -14,13 +14,37 @@ A preencher conforme os marcos M1-M4 implementam o domínio. Ver seção 12 e
   menos que uma constraint estratégica de nível de serviço a sobreponha
   explicitamente.
 
-## Códigos de rejeição (M4/M5)
+## Códigos de rejeição (implementados no M4)
 
 `INSUFFICIENT_DONOR_STOCK`, `DONOR_COVERAGE_BREACH`, `NEGATIVE_NET_BENEFIT`,
 `CAPACITY_EXCEEDED`, `ARRIVES_TOO_LATE`, `CASE_PACK_CONSTRAINT`,
-`LOW_PRIORITY`, `DUPLICATE_ACTION`.
+`LOW_PRIORITY`, `DUPLICATE_ACTION`. Todos os 8 são gerados e testados em
+`src/optimization/constraints/evaluateTransferFeasibility.ts`.
 
-Toda proposta rejeitada expõe o código + motivo em linguagem natural.
+Toda proposta rejeitada expõe o código + motivo em linguagem natural
+(`"CODE: texto explicando"`), nunca só o código sozinho.
+
+Distinção entre `INSUFFICIENT_DONOR_STOCK` e `LOW_PRIORITY`: o primeiro
+significa que o doador **nunca** teve excedente pra esse SKU; o segundo
+significa que o doador tinha excedente, mas ele já foi todo alocado pra um
+recipiente de maior Operational Risk Score antes deste. São fatos
+diferentes e exigem leitura diferente do usuário.
+
+## Heurística de alocação (M4)
+
+Um doador candidato é **qualquer** outro nó da rede (loja ou CD) que
+carregue uma posição de estoque para o SKU em risco — inclusive outra loja
+também em risco pode, em tese, ser candidata a doadora de uma terceira
+(embora na prática seu excedente costume ser zero). Para cada recipiente,
+só a **melhor** proposta entre todos os candidatos é retida (maior
+benefício líquido entre os viáveis; menos ruim entre os inviáveis, pra
+manter auditoria). Não é multi-sourcing: um recipiente recebe de no máximo
+um doador por proposta no MVP.
+
+Recipientes são processados na ordem de prioridade que já vem do
+Operational Risk Score (`buildExposureReport`), e o excedente de um doador
+é decrementado a cada alocação viável — é isso que faz um recipiente de
+menor prioridade herdar `LOW_PRIORITY` quando o excedente já acabou.
 
 ## Integridade da comparação de cenário (M7)
 

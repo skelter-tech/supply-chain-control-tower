@@ -7,23 +7,9 @@ import type {
   Store,
   Supplier,
 } from '../../domain/entities'
+import { aggregateDemandBySku } from '../../domain/metrics/demandAggregation'
 import { calculateSafetyStock } from '../../domain/metrics/safetyStock'
 import type { Rng } from '../../simulation/random/seededRandom'
-
-type DemandAggregate = { totalAvgDailyDemand: number; combinedStdDev: number }
-
-function aggregateDemandBySku(demandProfiles: DemandProfile[]): Map<string, DemandAggregate> {
-  const bySku = new Map<string, DemandAggregate>()
-  for (const profile of demandProfiles) {
-    const current = bySku.get(profile.sku) ?? { totalAvgDailyDemand: 0, combinedStdDev: 0 }
-    bySku.set(profile.sku, {
-      totalAvgDailyDemand: current.totalAvgDailyDemand + profile.avgDailyDemand,
-      // Somando variâncias assumindo lojas aproximadamente independentes.
-      combinedStdDev: Math.sqrt(current.combinedStdDev ** 2 + profile.demandStdDev ** 2),
-    })
-  }
-  return bySku
-}
 
 function inboundSummaryByNodeSku(
   inboundOrders: InboundOrder[],
