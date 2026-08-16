@@ -1,0 +1,91 @@
+/*
+  Design tokens do Control Tower.
+  Estética: command-center operacional, dark-first, densidade alta sem
+  poluição visual. Ver docs/ARCHITECTURE.md secao "Direcao visual".
+  Nao usar cor hard-coded em componentes: sempre referenciar um token daqui.
+*/
+
+:root {
+  /* Superficies */
+  --surface-0: #0a0c10;
+  --surface-1: #12151b;
+  --surface-2: #1a1e26;
+  --surface-3: #232833;
+  --border-subtle: #2a2f3a;
+  --border-strong: #3a4150;
+
+  /* Texto */
+  --text-primary: #eef1f6;
+  --text-secondary: #a8b0bf;
+  --text-muted: #6b7280;
+
+  /* Semantica operacional */
+  --color-neutral: #9aa4b2;
+  --color-neutral-bg: rgba(154, 164, 178, 0.12);
+
+  --color-info: #4da3ff;
+  --color-info-bg: rgba(77, 163, 255, 0.12);
+
+  --color-warning: #e8a93a;
+  --color-warning-bg: rgba(232, 169, 58, 0.14);
+
+  --color-critical: #f0554d;
+  --color-critical-bg: rgba(240, 85, 77, 0.14);
+
+  --color-positive: #3ec98a;
+  --color-positive-bg: rgba(62, 201, 138, 0.14);
+
+  --color-action: #6c8cff;
+  --color-action-bg: rgba(108, 140, 255, 0.14);
+  --color-action-hover: #8aa2ff;
+
+  --color-muted: #565d6b;
+
+  /* Tipografia */
+  --font-sans:
+    -apple-system, 'Segoe UI', Roboto, Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --fs-display: 2.75rem;
+  --fs-h1: 2rem;
+  --fs-h2: 1.375rem;
+  --fs-h3: 1.125rem;
+  --fs-body: 0.9375rem;
+  --fs-small: 0.8125rem;
+  --fs-micro: 0.6875rem;
+
+  /* Espacamento */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Forma */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  /* Profundidade */
+  --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 8px 40px rgba(0, 0, 0, 0.45);
+
+  /* Movimento */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 420ms;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
