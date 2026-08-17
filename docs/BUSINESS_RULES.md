@@ -46,6 +46,29 @@ Operational Risk Score (`buildExposureReport`), e o excedente de um doador
 é decrementado a cada alocação viável — é isso que faz um recipiente de
 menor prioridade herdar `LOW_PRIORITY` quando o excedente já acabou.
 
+## Agentes analíticos (M5)
+
+Os 8 agentes (`src/agents/`) são módulos determinísticos — nunca chamada
+de LLM. Cada um só lê o que os motores (M1-M4) já calcularam e devolve um
+`AgentMessage<T>` estruturado (`src/agents/agentMessage.ts`). A regra de
+ouro: **agente nenhum recalcula nem inventa número** — cada um é uma
+leitura/agrupamento diferente da mesma fonte de verdade.
+
+| Agente | Lê de | Não faz |
+|---|---|---|
+| Sentinel | `DisruptionEvent` + `InboundOrder[]` (M1) | Não avalia exposição nem propõe ação |
+| Demand | `ExposureReport` (M3) | Não recalcula risco, só espelha e destaca top 10 |
+| Supply | `calculateNetworkDonorSurplus` (M4) | Não decide qual doador vai pra qual recipiente — isso é do Logistics |
+| Logistics | `TransferProposal[]` completo (M4) | Não julga economia — só relata o que existe |
+| Finance | `TransferProposal[]`, filtra `NEGATIVE_NET_BENEFIT` | Não mexe em restrição logística (distância, capacidade) |
+| Red Team | `TransferProposal[]` aceitas + `ExposureReport` | Só objeta quando os dados sustentam — nunca teatro |
+| Orchestrator | Tudo acima | Não tem revisão iterativa de plano rejeitado no MVP (backlog) |
+| Audit | `OrchestratorRecommendation` | Recalcula independente — nunca confia no total reportado |
+
+`runAgentChain` (`src/agents/runAgentChain.ts`) encadeia os 8 na ordem
+causal da espec (seção 2) e monta `messages: AgentMessage<unknown>[]` já
+em ordem cronológica — é o que a Decision Room (M6) vai consumir direto.
+
 ## Integridade da comparação de cenário (M7)
 
 "Do Nothing" e "Recommended Plan" partem exatamente do mesmo estado de

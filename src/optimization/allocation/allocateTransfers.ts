@@ -1,11 +1,11 @@
 import type { DemandProfile, DistributionCenter, InventoryPosition, Product, Store, TransferProposal } from '../../domain/entities'
-import { aggregateDemandBySku } from '../../domain/metrics/demandAggregation'
 import { calculateNetworkDistance, estimateTransferLeadTimeHours } from '../../domain/metrics/networkDistance'
 import { calculateHandlingCost, calculateTransportCost } from '../../domain/metrics/transferCost'
 import { calculateNetTransferBenefit } from '../../domain/metrics/transferBenefit'
 import type { ExposureRecord } from '../../simulation/exposure/exposureRecord'
-import { calculateCoverageHours, calculateDonorMinimumUnits, calculateDonorSurplus } from '../constraints/donorSurplus'
+import { calculateCoverageHours, calculateDonorMinimumUnits } from '../constraints/donorSurplus'
 import { evaluateTransferFeasibility } from '../constraints/evaluateTransferFeasibility'
+import { calculateAvgDailyDemandForNode, calculateNetworkDonorSurplus } from '../constraints/networkDonorSurplus'
 
 export type AllocateTransfersParams = {
   exposureRecords: ExposureRecord[]
@@ -80,29 +80,18 @@ export function allocateTransfers(params: AllocateTransfersParams): TransferProp
 
   const productsBySku = new Map(products.map((p) => [p.sku, p] as const))
   const positionsByNodeSku = new Map(inventoryPositions.map((p) => [positionKey(p.nodeId, p.sku), p] as const))
-  const demandProfileByNodeSku = new Map(demandProfiles.map((p) => [positionKey(p.nodeId, p.sku), p] as const))
-  const demandAggregateBySku = aggregateDemandBySku(demandProfiles)
 
+  const { surplusByNodeSku, demandProfileByNodeSku, demandAggregateBySku } = calculateNetworkDonorSurplus(
+    inventoryPositions,
+    demandProfiles,
+    dcIds,
+  )
   function avgDailyDemandFor(nodeId: string, sku: string): number {
-    if (dcIds.has(nodeId)) {
-      return demandAggregateBySku.get(sku)?.totalAvgDailyDemand ?? 0
-    }
-    return demandProfileByNodeSku.get(positionKey(nodeId, sku))?.avgDailyDemand ?? 0
+    return calculateAvgDailyDemandForNode(nodeId, sku, dcIds, demandProfileByNodeSku, demandAggregateBySku)
   }
 
-  const originalSurplusByKey = new Map<string, number>()
-  const remainingSurplusByKey = new Map<string, number>()
-  for (const position of inventoryPositions) {
-    const surplus = calculateDonorSurplus({
-      onHand: position.onHand,
-      reserved: position.reserved,
-      safetyStock: position.safetyStock,
-      avgDailyDemand: avgDailyDemandFor(position.nodeId, position.sku),
-    })
-    const key = positionKey(position.nodeId, position.sku)
-    originalSurplusByKey.set(key, surplus)
-    remainingSurplusByKey.set(key, surplus)
-  }
+  const originalSurplusByKey = surplusByNodeSku
+  const remainingSurplusByKey = new Map(surplusByNodeSku)
 
   const proposals: TransferProposal[] = []
   const acceptedRouteKeys = new Set<string>()
