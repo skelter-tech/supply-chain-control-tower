@@ -14,5 +14,14 @@ export default defineConfig({
     // mais pesado que o default de 5s, especialmente sob contenção quando
     // toda a suíte roda em paralelo.
     testTimeout: 45_000,
+    // e2e/ usa @playwright/test, não vitest — roda via `npm run test:e2e`.
+    // Mantém os defaults do Vitest (node_modules, dist, etc.) e só acrescenta e2e/.
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.{idea,git,cache,output,temp}/**',
+      '**/{vite,vitest}.config.*',
+      'e2e/**',
+    ],
   },
 })

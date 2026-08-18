@@ -1,72 +1,85 @@
 # Status
 
-## Marco atual: M6 + M7 — Control Tower UX + comparação de cenário
+## Marco atual: M8 — Auditoria e polish
 
-**Status: COMPLETE**
+**Status: COMPLETE — release candidate de portfólio**
 
-Construídos juntos porque a tela de Simulação (seção 18.6 da espec) só
-existe se o branch "Recommended Plan" (M7) já rodar — não fazia sentido
-sequenciar como dois marcos isolados.
+Todos os marcos M0-M8 da espec (`docs/ARCHITECTURE.md`) estão completos.
 
-### Entregue
+### Entregue no M8
 
-**M7 — Recommended Plan / comparação de cenário**
-- `applyAcceptedTransfersToInventory` + `buildTransferArrivals`
-  (`src/simulation/scenarios/recommendedPlan.ts`): doador perde as
-  unidades na hora 0 (despacho), destino recebe na hora calculada pelo
-  lead time (mesmo modelo do M4).
-- `simulateHorizon` ganhou `extraArrivals` opcional — mesmo motor do M2,
-  sem duplicar lógica.
-- `FORMULA_MARGIN_PRESERVED_V1`, `FORMULA_NET_ECONOMIC_BENEFIT_V1`.
-- Confirmado por teste: os dois branches usam a MESMA demanda realizada
-  (seção 21), e o Recommended Plan nunca fica pior que Do Nothing.
+- Verificação de responsividade: sem overflow horizontal em desktop
+  (1280px) nem tablet (768px) em nenhuma das 7 telas — tabelas com scroll
+  interno próprio, gráfico SVG escalável.
+- Verificação de performance: pipeline completo (M1→M7) roda no navegador
+  real sem travar a UI perceptivelmente; cache por seed evita
+  recomputação a cada navegação.
+- 4 testes E2E de alto valor (Playwright): landing→Control Tower,
+  Decision Room com os 8 agentes e evidências, Simulação com comparação
+  real, Auditoria com veredito. `workers: 1` + `retries: 2` fixados no
+  config — este ambiente de dev sandboxed mostrou instabilidade real de
+  rede/recursos rodando Chromium headless concorrente com o resto da
+  sessão (em runs isolados, até `page.goto()` cru chegou a travar). Não é
+  falha determinística do app nem dos testes: a mesma suíte já rodou
+  100% limpa em runs isolados. Com retry (prática padrão de CI pra E2E),
+  a suíte fecha verde de forma confiável — documentado no próprio
+  `playwright.config.ts`.
+- README reescrito do zero refletindo o produto real (estava desatualizado
+  desde o M0).
+- `docs/COST_REGISTER.md` atualizado: Playwright de "adiado" pra "sim".
 
-**M6 — Control Tower UX**
-- Pipeline único (`runScenarioComparison`, M2→M7) reutilizado pela UI e
-  por TODOS os testes de integração — sem duas implementações divergentes.
-- `useControlTowerData` + cache por seed (`getControlTowerData`) — o
-  pipeline completo só roda uma vez, não a cada navegação entre telas.
-- 6 telas: Live Feed (replay acelerado dos 8 agentes, play/pause/skip/
-  replay, respeita `prefers-reduced-motion`), Exposição (tabela ordenada
-  por risco), Rede (SVG com posições sintéticas e transferências aceitas),
-  Decision Room (cronologia completa), Simulação (gráfico de linha
-  comparativo + tabela de KPIs), Auditoria (veredito VERIFIED + premissas
-  com valores reais + riscos do Red Team).
-- Gráfico de comparação (`ComparisonLineChart`) construído do zero em SVG
-  — sem nova dependência. Paleta validada com o script da skill dataviz
-  (`--chart-do-nothing #f0554d`, `--chart-recommended #2c9d6e`, ΔE CVD
-  8.6, dentro da faixa de luminosidade de modo escuro).
-
-### Bug de integridade causal encontrado e corrigido (ADR-005)
-
-Ao ligar a UI, ficou visível um problema que nenhum teste unitário tinha
-pego: 360/360 SKUs e 30/30 lojas apareciam "em risco", com ou sem
-disrupção — porque o motor nunca repunha loja nenhuma em 72h. A disrupção
-não estava causando o problema, só coincidia com um problema estrutural
-do gerador. Corrigido com `buildStoreReplenishmentArrivals` (reposição
-CD→loja sensível ao atraso de inbound) + recalibração do multiplicador de
-`onHand` inicial das lojas. Resultado: 116 SKUs / 29 lojas impactados —
-dentro da faixa que a própria espec sugeria (seção 3: 100-160 SKUs).
-Detalhes completos em `docs/DECISIONS.md`, ADR-005.
-
-### Gates
+### Gates finais
 
 - lint: PASS
-- test: PASS (165/165)
+- test (vitest): PASS (165/165)
 - build: PASS
+- test:e2e (playwright): PASS (4/4, com `workers: 1` + `retries: 2`;
+  ver "Limitações conhecidas" sobre a instabilidade de ambiente que
+  motivou o retry)
 
-### Problemas conhecidos
+### Resumo do projeto inteiro
 
-- Reposição é um único ciclo (hora 24), não múltiplos — ver `BACKLOG.md`.
-- `useControlTowerData` roda no thread principal (sem Web Worker); rodou
-  bem no navegador real durante a verificação, sem travar a UI
-  perceptivelmente. Se o dataset crescer, mover pra Web Worker (seção 29
-  da espec já antecipa isso).
+| Marco | Entrega central |
+|---|---|
+| M0 | Fundação: Vite/React/TS strict, tokens, CLAUDE.md, docs |
+| M1 | Mundo sintético determinístico (PRNG, rede, ABC, disrupção) |
+| M2 | Motor de simulação horária, cenário "Do Nothing" |
+| M3 | Motor de exposição, Operational Risk Score |
+| M4 | Otimização de transferência, os 8 `RejectionCode` |
+| M5 | 8 agentes determinísticos, `AgentMessage<T>` |
+| M6 | Control Tower visual completa (7 telas) |
+| M7 | "Recommended Plan" simulado e comparado com "Do Nothing" |
+| M8 | E2E, responsividade, performance, README, release candidate |
 
-### Próximo (M8 — auditoria e polish)
+### Problema mais sério encontrado e corrigido durante o projeto
 
-- Painel de premissas visível (parcialmente já em `/control-tower/audit`).
-- Tooltips acessíveis, estados de loading/erro (já existem versões
-  básicas), revisão de performance, responsividade.
-- Testes E2E de alto valor (Playwright, adiado até aqui de propósito).
-- Release candidate de portfólio.
+Ao ligar a UI (M6), ficou visível que o motor "Do Nothing" nunca repunha
+loja nenhuma em 72h — então 360/360 SKUs e 30/30 lojas apareciam "em
+risco" com ou sem disrupção. A disrupção não estava causando o problema
+mostrado, só coincidia com uma falha estrutural do gerador. Nenhum teste
+unitário tinha pego isso porque cada peça (M1-M5) estava correta
+isoladamente; só ficou visível olhando o sistema inteiro rodando.
+Corrigido com reposição CD→loja sensível ao atraso de inbound
+(`buildStoreReplenishmentArrivals`) + recalibração do estoque inicial das
+lojas. Resultado: 116 SKUs / 29 lojas impactados — dentro da faixa que a
+própria espec sugeria (seção 3: 100-160 SKUs). Detalhes completos em
+`docs/DECISIONS.md`, ADR-005.
+
+### Limitações conhecidas (documentadas, não escondidas)
+
+- Reposição CD→loja é um único ciclo, não multi-ciclo (`BACKLOG.md`).
+- Heurística de alocação, não min-cost flow (decisão deliberada, seção 13
+  da espec).
+- Um cenário só (atraso de fornecedor); outros 6 cenários da espec estão
+  no backlog pós-MVP, propositalmente não construídos agora.
+- Sem Web Worker; pipeline roda no thread principal. Não houve
+  travamento perceptível no dataset atual (360 SKUs), mas é o primeiro
+  lugar pra olhar se o dataset crescer.
+- Testes E2E ocasionalmente flakam neste ambiente de dev sandboxed
+  (Chromium headless concorrente com o resto da sessão) — mitigado com
+  `retries: 2`, não com o app rodando mal. Se isso se repetir em CI real,
+  vale medir se é o mesmo padrão ou algo específico deste ambiente.
+
+### Próximo (fora do escopo desta sessão, backlog do dono)
+
+Ver `docs/BACKLOG.md` para cenários 2-8 e refinamentos pós-MVP.

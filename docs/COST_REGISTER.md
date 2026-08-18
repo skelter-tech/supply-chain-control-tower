@@ -31,7 +31,7 @@ Qualquer item `POTENTIALLY_BILLABLE` permanece desabilitado no MVP.
 | Browser Web Worker | FREE_LOCAL | Sim | Para simulação pesada, se necessário |
 | localStorage | FREE_LOCAL | Sim | Preferências leves |
 | Fixtures sintéticas | FREE_LOCAL | Sim | Geradas por PRNG seedado local |
-| Playwright | FREE_OPEN_SOURCE | Adiado p/ M8 | Poucos testes E2E de alto valor |
+| Playwright | FREE_OPEN_SOURCE | Sim | 4 testes E2E de alto valor (M8), rodando com `workers: 1` neste ambiente |
 | Anthropic API | POTENTIALLY_BILLABLE | Não | Adapter futuro apenas, ver seção 40 de ARCHITECTURE.md |
 | OpenAI API | POTENTIALLY_BILLABLE | Não | Futuro apenas |
 | Banco hospedado (Firebase/Supabase/etc.) | POTENTIALLY_BILLABLE | Não | Não necessário |
