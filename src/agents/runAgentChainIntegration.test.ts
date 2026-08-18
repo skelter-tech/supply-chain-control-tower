@@ -1,48 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { buildWorld } from '../data/repositories/worldRepository'
 import { DEMO_SUPPLIER_DELAY_001 } from '../data/seeds'
-import { allocateTransfers } from '../optimization/allocation/allocateTransfers'
-import { generateDemandRealization } from '../simulation/demand/demandRealization'
-import { simulateHorizon } from '../simulation/engine/simulateHorizon'
-import { buildExposureReport } from '../simulation/exposure/buildExposureReport'
+import { runScenarioComparison } from '../simulation/scenarios/runScenarioComparison'
 import { runAgentChain } from './runAgentChain'
 
 const HORIZON_HOURS = 72
 
 function runFullChain(seed: string) {
   const world = buildWorld(seed)
-  const demandRealization = generateDemandRealization(
-    world.demandProfiles,
-    seed,
-    world.disruption.occurredAt,
-    HORIZON_HOURS,
-  )
-  const simulation = simulateHorizon({
-    seed,
-    startAt: world.disruption.occurredAt,
-    horizonHours: HORIZON_HOURS,
-    inventoryPositions: world.inventoryPositions,
-    inboundOrders: world.inboundOrders,
-    demandRealization,
-    disruptionDelayHours: world.disruption.delayHours,
-    products: world.products,
-  })
-  const exposure = buildExposureReport({
-    simulation,
-    abcClassification: world.abcClassification,
-    promotions: world.promotions,
-    inventoryPositions: world.inventoryPositions,
-    horizonHours: HORIZON_HOURS,
-  })
-  const proposals = allocateTransfers({
-    exposureRecords: exposure.records,
-    products: world.products,
-    stores: world.stores,
-    distributionCenters: world.distributionCenters,
-    inventoryPositions: world.inventoryPositions,
-    demandProfiles: world.demandProfiles,
-    horizonHours: HORIZON_HOURS,
-  })
+  const { exposure, proposals } = runScenarioComparison(world, HORIZON_HOURS)
   const chain = runAgentChain({ world, exposure, proposals })
   return { world, exposure, proposals, chain }
 }

@@ -1,0 +1,79 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding-right: var(--space-4);
+  border-right: 1px solid var(--border-subtle);
+  min-width: 12rem;
+}
+
+.company {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.scenario {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+}
+
+.badge {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid currentColor;
+}
+
+.tiles {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 7rem;
+}
+
+.tileLabel {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tileValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tileValue[data-tone='critical'] {
+  color: var(--color-critical);
+}
+
+.tileValue[data-tone='positive'] {
+  color: var(--color-positive);
+}

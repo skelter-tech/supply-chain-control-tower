@@ -82,7 +82,7 @@ export function generateInventoryPositions(
         leadTimeDays,
       })
       // Faixa ampla para criar tanto lojas "doadoras" quanto lojas em risco real de ruptura.
-      positions.push(buildPosition(store.id, product, safetyStock, [0.4, 2.8]))
+      positions.push(buildPosition(store.id, product, safetyStock, [3, 14]))
     }
 
     const aggregate = demandAggregateBySku.get(product.sku)

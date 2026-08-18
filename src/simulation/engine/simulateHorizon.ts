@@ -3,7 +3,7 @@ import { calculateFillRate } from '../../domain/metrics/fillRate'
 import { calculateLostGrossMargin, calculateLostRevenue, calculateLostSalesUnits } from '../../domain/metrics/lostSales'
 import type { DemandRealization } from '../demand/demandRealization'
 import { groupDemandByHour } from '../demand/demandRealization'
-import { buildInboundArrivals } from '../inbound/inboundArrivals'
+import { buildInboundArrivals, type SimulatedArrival } from '../inbound/inboundArrivals'
 
 export type NodeSkuOutcome = {
   nodeId: string
@@ -54,6 +54,8 @@ export type SimulateHorizonParams = {
   demandRealization: DemandRealization
   disruptionDelayHours: number
   products: Product[]
+  /** Chegadas adicionais fora de InboundOrder — usado pelo branch "Recommended Plan" (M7) pra injetar transferências aceitas. */
+  extraArrivals?: SimulatedArrival[]
 }
 
 function nodeSkuKey(nodeId: string, sku: string): string {
@@ -68,7 +70,17 @@ function nodeSkuKey(nodeId: string, sku: string): string {
  * diferir entre branches.
  */
 export function simulateHorizon(params: SimulateHorizonParams): SimulationResult {
-  const { seed, startAt, horizonHours, inventoryPositions, inboundOrders, demandRealization, disruptionDelayHours, products } = params
+  const {
+    seed,
+    startAt,
+    horizonHours,
+    inventoryPositions,
+    inboundOrders,
+    demandRealization,
+    disruptionDelayHours,
+    products,
+    extraArrivals = [],
+  } = params
 
   const state = new Map<string, { onHand: number; reserved: number }>()
   for (const position of inventoryPositions) {
@@ -80,7 +92,10 @@ export function simulateHorizon(params: SimulateHorizonParams): SimulationResult
 
   const productsBySku = new Map(products.map((p) => [p.sku, p] as const))
 
-  const arrivals = buildInboundArrivals(inboundOrders, startAt, horizonHours, disruptionDelayHours)
+  const arrivals = [
+    ...buildInboundArrivals(inboundOrders, startAt, horizonHours, disruptionDelayHours),
+    ...extraArrivals.filter((a) => a.arrivalHour < horizonHours),
+  ]
   const arrivalsByHour = new Map<number, typeof arrivals>()
   for (const arrival of arrivals) {
     const bucket = arrivalsByHour.get(arrival.arrivalHour)

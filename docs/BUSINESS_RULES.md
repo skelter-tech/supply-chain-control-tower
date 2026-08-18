@@ -4,6 +4,25 @@ Regras operacionais separadas das fórmulas (que ficam em `FORMULAS.md`).
 A preencher conforme os marcos M1-M4 implementam o domínio. Ver seção 12 e
 26 de `ARCHITECTURE.md` para o desenho original.
 
+## Reposição de rotina CD→loja (M6, ver ADR-005)
+
+- Injeção única na hora 24 do horizonte, chegada efetiva na hora 28
+  (4h de lead time). Não é um replenishment contínuo — é uma
+  simplificação deliberada, documentada como tal.
+- Cada loja é atendida pelo CD geometricamente mais próximo
+  (`calculateNetworkDistance`).
+- O CD só embarca o que sobra acima do próprio safety stock, já
+  considerando qualquer atraso de inbound (a mesma disrupção que atrasa o
+  CD reduz o que ele pode repor pras lojas — é o elo causal real entre
+  disrupção e ruptura em loja).
+- Se a demanda de reposição das lojas servidas excede o excedente do CD,
+  o excedente é rateado proporcionalmente ao shortfall de cada loja.
+- Roda igual nos dois branches (`Do Nothing` e `Recommended Plan`), cada
+  um com seu próprio estado de inventário (o `Recommended Plan` já
+  refletindo as transferências aceitas) — não é "demanda", é operação de
+  rotina, então não precisa ser idêntica entre branches (diferente da
+  regra de demanda da seção abaixo).
+
 ## Restrições de transferência (M4)
 
 - Um nó doador nunca pode transferir estoque abaixo de

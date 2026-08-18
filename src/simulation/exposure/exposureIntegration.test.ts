@@ -1,39 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { buildWorld } from '../../data/repositories/worldRepository'
 import { DEMO_SUPPLIER_DELAY_001 } from '../../data/seeds'
-import { generateDemandRealization } from '../demand/demandRealization'
-import { simulateHorizon } from '../engine/simulateHorizon'
-import { buildExposureReport } from './buildExposureReport'
+import { runScenarioComparison } from '../scenarios/runScenarioComparison'
 
 const HORIZON_HOURS = 72
 
+function buildReport() {
+  const world = buildWorld(DEMO_SUPPLIER_DELAY_001)
+  return runScenarioComparison(world, HORIZON_HOURS)
+}
+
 describe('exposição (M3) sobre o mundo real do MVP', () => {
   it('explica a disrupção antes de qualquer mitigação: registros, resumo e score coerentes', () => {
-    const world = buildWorld(DEMO_SUPPLIER_DELAY_001)
-    const demandRealization = generateDemandRealization(
-      world.demandProfiles,
-      DEMO_SUPPLIER_DELAY_001,
-      world.disruption.occurredAt,
-      HORIZON_HOURS,
-    )
-    const simulation = simulateHorizon({
-      seed: DEMO_SUPPLIER_DELAY_001,
-      startAt: world.disruption.occurredAt,
-      horizonHours: HORIZON_HOURS,
-      inventoryPositions: world.inventoryPositions,
-      inboundOrders: world.inboundOrders,
-      demandRealization,
-      disruptionDelayHours: world.disruption.delayHours,
-      products: world.products,
-    })
-
-    const exposure = buildExposureReport({
-      simulation,
-      abcClassification: world.abcClassification,
-      promotions: world.promotions,
-      inventoryPositions: world.inventoryPositions,
-      horizonHours: HORIZON_HOURS,
-    })
+    const { doNothing: simulation, exposure } = buildReport()
 
     expect(exposure.records.length).toBeGreaterThan(0)
     expect(exposure.summary.impactedSkuCount).toBeGreaterThan(0)
@@ -57,33 +36,6 @@ describe('exposição (M3) sobre o mundo real do MVP', () => {
   })
 
   it('é reprodutível: mesma seed produz o mesmo relatório de exposição', () => {
-    const buildReport = () => {
-      const world = buildWorld(DEMO_SUPPLIER_DELAY_001)
-      const demandRealization = generateDemandRealization(
-        world.demandProfiles,
-        DEMO_SUPPLIER_DELAY_001,
-        world.disruption.occurredAt,
-        HORIZON_HOURS,
-      )
-      const simulation = simulateHorizon({
-        seed: DEMO_SUPPLIER_DELAY_001,
-        startAt: world.disruption.occurredAt,
-        horizonHours: HORIZON_HOURS,
-        inventoryPositions: world.inventoryPositions,
-        inboundOrders: world.inboundOrders,
-        demandRealization,
-        disruptionDelayHours: world.disruption.delayHours,
-        products: world.products,
-      })
-      return buildExposureReport({
-        simulation,
-        abcClassification: world.abcClassification,
-        promotions: world.promotions,
-        inventoryPositions: world.inventoryPositions,
-        horizonHours: HORIZON_HOURS,
-      })
-    }
-
-    expect(buildReport()).toEqual(buildReport())
+    expect(buildReport().exposure).toEqual(buildReport().exposure)
   })
 })

@@ -1,0 +1,101 @@
+.card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.card[data-severity='CRITICAL'] {
+  border-color: var(--color-critical);
+}
+
+.card[data-severity='WARNING'] {
+  border-color: var(--color-warning);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.agentName {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: var(--fs-body);
+}
+
+.typeTag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  padding: 1px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.severityTag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.severityTag[data-severity='INFO'] {
+  color: var(--color-info);
+  background: var(--color-info-bg);
+}
+.severityTag[data-severity='WARNING'] {
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+.severityTag[data-severity='CRITICAL'] {
+  color: var(--color-critical);
+  background: var(--color-critical-bg);
+}
+
+.time {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+}
+
+.summary {
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.evidenceToggle {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--color-action);
+  font-size: var(--fs-small);
+  cursor: pointer;
+  padding: 0;
+}
+
+.evidenceToggle:hover {
+  color: var(--color-action-hover);
+}
+
+.evidenceList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+}
+
+.evidenceItem {
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 1px var(--space-2);
+}

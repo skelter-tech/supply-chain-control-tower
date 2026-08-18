@@ -41,6 +41,14 @@
 
   --color-muted: #565d6b;
 
+  /* Cores de gráfico — validadas com scripts/validate_palette.js (skill dataviz)
+     pra faixa de luminosidade de modo escuro + separação CVD >= 8 ΔE. Não são
+     as mesmas de --color-critical/--color-positive (aquelas otimizam pra
+     contraste de badge/texto, não pra marca fina de linha de gráfico). */
+  --chart-do-nothing: #f0554d;
+  --chart-recommended: #2c9d6e;
+  --chart-grid: rgba(255, 255, 255, 0.08);
+
   /* Tipografia */
   --font-sans:
     -apple-system, 'Segoe UI', Roboto, Inter, system-ui, sans-serif;

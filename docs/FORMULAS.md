@@ -219,6 +219,40 @@ serviço que a sobreponha (não implementada no MVP).
 
 ---
 
+## FORMULA_MARGIN_PRESERVED_V1
+
+**Definição:** `margin_preserved = lost_gross_margin_do_nothing - lost_gross_margin_recommended_plan`
+
+**Casos de borda:** pode ser negativo se o plano piorar a margem perdida
+(a fórmula não esconde isso — se acontecer na prática, é bug em outro
+lugar, não motivo pra clampar aqui).
+
+**Implementação:** `src/domain/metrics/scenarioComparison.ts`
+
+---
+
+## FORMULA_NET_ECONOMIC_BENEFIT_V1
+
+**Definição:** `net_economic_benefit = margin_preserved - incremental_transfer_and_handling_cost`
+
+onde `incremental_transfer_and_handling_cost` é a soma de `transportCost + handlingCost` de todas as transferências aceitas.
+
+**Implementação:** `src/domain/metrics/scenarioComparison.ts`
+
+**Uso no M7:** exibido no topo da tela de Simulação junto com margem
+preservada e custo logístico incremental — os três números que respondem
+"valeu a pena agir?".
+
+---
+
+## Reposição CD→loja (M6, não é uma FORMULA_ID numerada — é uma regra de simulação)
+
+Ver `docs/BUSINESS_RULES.md`, seção "Reposição de rotina CD→loja", e
+`docs/DECISIONS.md`, ADR-005, para a motivação completa. Implementação em
+`src/simulation/inbound/storeReplenishment.ts`.
+
+---
+
 ## Fórmulas de geração sintética (M1, não simulação)
 
 `FORMULA_SAFETY_STOCK_V1` e `FORMULA_ABC_CLASSIFICATION_V1` (acima) também

@@ -8,6 +8,10 @@ da Control Tower · M7 comparação de cenário · M8 auditoria e polish.
 
 ## Post-MVP (não construir antes do MVP estar completo)
 
+- Reposição CD→loja multi-ciclo (hoje é uma injeção única na hora 24, ver
+  ADR-005 em `DECISIONS.md`): modelar 2-3 ciclos ao longo das 72h e
+  capacidade de handling do CD por hora tornaria a exposição ainda mais
+  realista, mas é escopo maior que o MVP precisa.
 - Cenário 2: pico de demanda por promoção.
 - Cenário 3: restrição de capacidade de DC.
 - Cenário 4: disrupção regional (rota/nó bloqueado).

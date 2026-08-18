@@ -1,0 +1,102 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  max-width: 56rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.eventCard {
+  border: 1px solid var(--color-critical);
+  background: var(--color-critical-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.eventEyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-critical);
+}
+
+.eventTitle {
+  font-size: var(--fs-h2);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.eventBody {
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.controlButton {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+
+.controlButton:hover {
+  color: var(--text-primary);
+  border-color: var(--color-action);
+}
+
+.progress {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ctaRow {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-5) 0;
+}
+
+.cta {
+  appearance: none;
+  border: 1px solid var(--color-action);
+  background: var(--color-action-bg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
+}
+
+.cta:hover {
+  background: var(--color-action);
+  color: var(--surface-0);
+}
