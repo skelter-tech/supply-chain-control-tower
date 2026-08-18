@@ -9,6 +9,8 @@ e rejeitam ações entre si, um plano é selecionado e o resultado é simulado
 72h à frente — com e sem intervenção, lado a lado, com trilha de auditoria
 completa.
 
+**[▶ Ver a demo ao vivo](https://supply-chain-control-tower-thev-labs-s-projects.vercel.app)**
+
 > Concepção e direção de produto: Rubens Santos. Ambiente de demonstração
 > sintético.
 
