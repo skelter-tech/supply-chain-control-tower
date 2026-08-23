@@ -1,5 +1,4 @@
 import type {
-  Category,
   DemandProfile,
   DisruptionEvent,
   DistributionCenter,
@@ -7,7 +6,6 @@ import type {
   InventoryPosition,
   Product,
   Promotion,
-  Region,
   Store,
   Supplier,
 } from '../../domain/entities'
@@ -23,7 +21,6 @@ import { generateInboundOrders } from '../generators/inbound'
 import { generateInventoryPositions } from '../generators/inventory'
 import { generateDistributionCenters, generateStores } from '../generators/network'
 import { generateProducts } from '../generators/products'
-import { REGIONS } from '../generators/regions'
 import { generateSuppliers, SUPPLIER_SKU_WEIGHTS } from '../generators/suppliers'
 import {
   DISRUPTION_DELAY_HOURS,
@@ -35,8 +32,6 @@ import {
 
 export type World = {
   seed: string
-  regions: Region[]
-  categories: Category[]
   distributionCenters: DistributionCenter[]
   stores: Store[]
   suppliers: Supplier[]
@@ -95,7 +90,6 @@ export function buildWorld(seed: string): World {
     products,
     demandProfiles,
     suppliersById,
-    inboundOrdersBeforeDisruption,
   )
 
   const { event: disruption, inboundOrders } = generateSupplierDelayDisruption(
@@ -108,8 +102,6 @@ export function buildWorld(seed: string): World {
 
   const world: World = {
     seed,
-    regions: REGIONS,
-    categories: CATEGORIES,
     distributionCenters,
     stores,
     suppliers,

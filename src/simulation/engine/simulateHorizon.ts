@@ -30,7 +30,6 @@ export type SimulationKpis = {
   lostRevenue: number
   lostGrossMargin: number
   fillRate: number
-  stockoutSkuStoreCount: number
   storesAtRisk: number
   earliestStockoutHour: number | null
 }
@@ -200,7 +199,6 @@ export function simulateHorizon(params: SimulateHorizonParams): SimulationResult
       lostRevenue: Math.round(lostRevenue * 100) / 100,
       lostGrossMargin: Math.round(lostGrossMargin * 100) / 100,
       fillRate: calculateFillRate(fulfilledUnits, totalDemandUnits),
-      stockoutSkuStoreCount: stockedOut.length,
       storesAtRisk: new Set(stockedOut.map((o) => o.nodeId)).size,
       earliestStockoutHour,
     },

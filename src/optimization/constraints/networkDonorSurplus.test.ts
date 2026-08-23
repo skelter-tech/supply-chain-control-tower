@@ -10,7 +10,7 @@ function demandProfile(nodeId: string, avgDailyDemand: number): DemandProfile {
 }
 
 function position(nodeId: string, onHand: number, safetyStock = 5): InventoryPosition {
-  return { nodeId, sku: 'SKU-0001', onHand, reserved: 0, safetyStock, inboundConfirmed: 0 }
+  return { nodeId, sku: 'SKU-0001', onHand, reserved: 0, safetyStock }
 }
 
 describe('calculateAvgDailyDemandForNode', () => {

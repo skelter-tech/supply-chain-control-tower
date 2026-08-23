@@ -23,11 +23,9 @@ export const SUPPLIER_SKU_WEIGHTS = [6, 1, 1, 1, 1, 1, 1, 1] as const
 export function generateSuppliers(rng: Rng, count: number): Supplier[] {
   return Array.from({ length: count }, (_, index) => {
     const name = SUPPLIER_NAMES[index] ?? `Fornecedora ${index + 1}`
-    const isPrimary = index === 0
     return {
       id: `SUP-${String(index + 1).padStart(2, '0')}`,
       name,
-      reliability: isPrimary ? rng.float(0.9, 0.97) : rng.float(0.75, 0.98),
       defaultLeadTimeHours: rng.int(24, 120),
     }
   })

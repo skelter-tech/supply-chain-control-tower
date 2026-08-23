@@ -14,7 +14,7 @@ function dc(id: string, x: number): DistributionCenter {
 }
 
 function dcPosition(nodeId: string, onHand: number, safetyStock = 10): InventoryPosition {
-  return { nodeId, sku: SKU, onHand, reserved: 0, safetyStock, inboundConfirmed: 0 }
+  return { nodeId, sku: SKU, onHand, reserved: 0, safetyStock }
 }
 
 function store(id: string, x: number): Store {
@@ -22,7 +22,7 @@ function store(id: string, x: number): Store {
 }
 
 function storePosition(nodeId: string, onHand: number): InventoryPosition {
-  return { nodeId, sku: SKU, onHand, reserved: 0, safetyStock: 5, inboundConfirmed: 0 }
+  return { nodeId, sku: SKU, onHand, reserved: 0, safetyStock: 5 }
 }
 
 const flatDemand = () => 10 // avgDailyDemand=10 => target = 10*(96/24) = 40 unidades

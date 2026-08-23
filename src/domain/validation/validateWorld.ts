@@ -55,12 +55,6 @@ export function validateWorld(world: WorldValidationInput): string[] {
     }
   }
 
-  for (const supplier of world.suppliers) {
-    if (supplier.reliability < 0 || supplier.reliability > 1) {
-      violations.push(`Supplier ${supplier.id}: reliability fora de [0,1]`)
-    }
-  }
-
   for (const position of world.inventoryPositions) {
     if (position.onHand < 0) violations.push(`InventoryPosition ${position.nodeId}/${position.sku}: onHand negativo`)
     if (position.reserved < 0) violations.push(`InventoryPosition ${position.nodeId}/${position.sku}: reserved negativo`)

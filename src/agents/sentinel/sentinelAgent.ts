@@ -6,7 +6,6 @@ export type SentinelFinding = {
   impactedNodes: string[]
   riskScore: number
   summary: string
-  evidenceIds: string[]
 }
 
 const SEVERITY_RISK_SCORE: Record<DisruptionSeverity, number> = { LOW: 25, MEDIUM: 50, HIGH: 75, CRITICAL: 95 }
@@ -45,7 +44,7 @@ export function runSentinelAgent(
     timestamp: disruption.occurredAt,
     type: 'FINDING',
     severity: SEVERITY_MESSAGE_LEVEL[disruption.severity],
-    payload: { impactedSkus, impactedNodes, riskScore, summary, evidenceIds },
+    payload: { impactedSkus, impactedNodes, riskScore, summary },
     evidenceIds,
   }
 }

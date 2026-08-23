@@ -4,6 +4,4 @@ export type InventoryPosition = {
   onHand: number
   reserved: number
   safetyStock: number
-  inboundConfirmed: number
-  inboundExpectedAt?: string
 }

@@ -20,7 +20,6 @@ export type TransferProposal = {
   expectedAvoidedLostSales: number
   expectedMarginPreserved: number
   sourcePostTransferCoverageHours: number
-  destinationPostTransferCoverageHours: number
   feasible: boolean
   /** Cada motivo começa com o RejectionCode, ex.: "NEGATIVE_NET_BENEFIT: ...". */
   rejectionReasons: string[]

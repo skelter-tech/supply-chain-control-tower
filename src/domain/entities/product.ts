@@ -7,5 +7,4 @@ export type Product = {
   sellingPrice: number
   unitMargin: number
   casePack: number
-  shelfLifeDays?: number
 }

@@ -61,9 +61,29 @@ unitário tinha pego isso porque cada peça (M1-M5) estava correta
 isoladamente; só ficou visível olhando o sistema inteiro rodando.
 Corrigido com reposição CD→loja sensível ao atraso de inbound
 (`buildStoreReplenishmentArrivals`) + recalibração do estoque inicial das
-lojas. Resultado: 116 SKUs / 29 lojas impactados — dentro da faixa que a
-própria espec sugeria (seção 3: 100-160 SKUs). Detalhes completos em
-`docs/DECISIONS.md`, ADR-005.
+lojas. Resultado: exposição concentrada num subconjunto do catálogo, em
+vez de 100% dele. Detalhes completos em `docs/DECISIONS.md`, ADR-005.
+(Números atuais em "Estado do cenário" abaixo — mudaram na ADR-006.)
+
+### Estado do cenário (seed `DEMO_SUPPLIER_DELAY_001`, pós-ADR-006)
+
+| | |
+|---|---|
+| SKUs impactados | 92 de 360 |
+| Lojas com ruptura | 30 |
+| Transferências aceitas | 18 |
+| Margem preservada | R$ 3.922,41 |
+| Benefício econômico líquido | R$ 2.265,15 |
+
+### Auditoria de fidelidade de propósito (Gauntlet Loop)
+
+Rodada em 2026-08-19 para testar se a apostila CSCP usada como referência
+teria contaminado o produto. **Contaminação textual: não encontrada** —
+nove varreduras independentes (frases literais do dicionário, taxonomia
+dos módulos, padrões de prosa de glossário, copy de tela, mensagens de
+agente, a spec inteira) retornaram zero. **Bloat de escopo: encontrado e
+removido** (ADR-006), mas a origem não era a apostila e sim modelagem
+defensiva de domínio.
 
 ### Limitações conhecidas (documentadas, não escondidas)
 

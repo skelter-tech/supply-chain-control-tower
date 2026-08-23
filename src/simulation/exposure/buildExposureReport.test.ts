@@ -65,8 +65,8 @@ describe('buildExposureReport', () => {
 
   it('calcula o excedente de rede excluindo a própria loja', () => {
     const inventoryPositions: InventoryPosition[] = [
-      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 100, reserved: 0, safetyStock: 20, inboundConfirmed: 0 },
-      { nodeId: 'DC-01', sku: 'SKU-0001', onHand: 500, reserved: 0, safetyStock: 50, inboundConfirmed: 0 },
+      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 100, reserved: 0, safetyStock: 20 },
+      { nodeId: 'DC-01', sku: 'SKU-0001', onHand: 500, reserved: 0, safetyStock: 50 },
     ]
     // Excedente próprio (STR-001): 100-0-20=80. Excedente DC-01: 500-0-50=450.
     // networkSurplusForSku (excluindo a própria loja) deve ser 450, não 530.

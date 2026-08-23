@@ -184,14 +184,6 @@ export function allocateTransfers(params: AllocateTransfersParams): TransferProp
       continue
     }
 
-    const recipientPosition = positionsByNodeSku.get(positionKey(record.nodeId, record.sku))
-    const recipientAvailable = recipientPosition ? Math.max(0, recipientPosition.onHand - recipientPosition.reserved) : 0
-    const destinationAvgDailyDemand = avgDailyDemandFor(record.nodeId, record.sku)
-    const destinationPostTransferCoverageHours = calculateCoverageHours(
-      recipientAvailable + best.roundedUnits,
-      destinationAvgDailyDemand,
-    )
-
     sequence += 1
     proposals.push({
       id: `XFER-${String(sequence).padStart(4, '0')}`,
@@ -205,7 +197,6 @@ export function allocateTransfers(params: AllocateTransfersParams): TransferProp
       expectedAvoidedLostSales: best.expectedAvoidedLostSales,
       expectedMarginPreserved: round2(best.expectedMarginPreserved),
       sourcePostTransferCoverageHours: round2(best.sourcePostTransferCoverageHours),
-      destinationPostTransferCoverageHours: round2(destinationPostTransferCoverageHours),
       feasible: best.feasible,
       rejectionReasons: best.rejectionReasons,
     })

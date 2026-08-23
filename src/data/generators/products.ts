@@ -3,7 +3,6 @@ import type { Rng } from '../../simulation/random/seededRandom'
 import { MARGIN_RANGE_BY_PROFILE } from './categories'
 
 const CASE_PACKS = [1, 6, 12, 24]
-const SHELF_LIFE_CATEGORY_IDS = new Set(['CAT-ALIMENTOS', 'CAT-BELEZA'])
 
 export type ProductGenerationResult = {
   products: Product[]
@@ -48,7 +47,6 @@ export function generateProducts(
       sellingPrice,
       unitMargin: Math.round((sellingPrice - unitCost) * 100) / 100,
       casePack: rng.pick(CASE_PACKS),
-      ...(SHELF_LIFE_CATEGORY_IDS.has(category.id) ? { shelfLifeDays: rng.int(30, 240) } : {}),
     }
 
     products.push(product)

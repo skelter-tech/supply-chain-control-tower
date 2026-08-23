@@ -1,7 +1,6 @@
 import type {
   DemandProfile,
   DistributionCenter,
-  InboundOrder,
   InventoryPosition,
   Product,
   Store,
@@ -11,28 +10,6 @@ import { aggregateDemandBySku } from '../../domain/metrics/demandAggregation'
 import { calculateSafetyStock } from '../../domain/metrics/safetyStock'
 import type { Rng } from '../../simulation/random/seededRandom'
 
-function inboundSummaryByNodeSku(
-  inboundOrders: InboundOrder[],
-): Map<string, { confirmedUnits: number; earliestExpectedAt: string }> {
-  const map = new Map<string, { confirmedUnits: number; earliestExpectedAt: string }>()
-  for (const order of inboundOrders) {
-    if (order.status !== 'PLANNED' && order.status !== 'CONFIRMED') {
-      continue
-    }
-    const key = `${order.destinationNodeId}::${order.sku}`
-    const existing = map.get(key)
-    if (!existing) {
-      map.set(key, { confirmedUnits: order.confirmedUnits, earliestExpectedAt: order.expectedAt })
-    } else {
-      map.set(key, {
-        confirmedUnits: existing.confirmedUnits + order.confirmedUnits,
-        earliestExpectedAt: order.expectedAt < existing.earliestExpectedAt ? order.expectedAt : existing.earliestExpectedAt,
-      })
-    }
-  }
-  return map
-}
-
 export function generateInventoryPositions(
   rng: Rng,
   stores: Store[],
@@ -40,10 +17,8 @@ export function generateInventoryPositions(
   products: Product[],
   demandProfiles: DemandProfile[],
   suppliersById: Map<string, Supplier>,
-  inboundOrders: InboundOrder[],
 ): InventoryPosition[] {
   const positions: InventoryPosition[] = []
-  const inboundByNodeSku = inboundSummaryByNodeSku(inboundOrders)
   const demandAggregateBySku = aggregateDemandBySku(demandProfiles)
   const demandProfileByStoreSku = new Map(
     demandProfiles.map((p) => [`${p.nodeId}::${p.sku}`, p] as const),
@@ -58,7 +33,6 @@ export function generateInventoryPositions(
     const onHandMultiplier = rng.float(...onHandBaselineMultiplierRange)
     const onHand = Math.max(0, Math.round(safetyStock * onHandMultiplier))
     const reserved = Math.round(onHand * rng.float(0, 0.1))
-    const inbound = inboundByNodeSku.get(`${nodeId}::${product.sku}`)
 
     return {
       nodeId,
@@ -66,8 +40,6 @@ export function generateInventoryPositions(
       onHand,
       reserved,
       safetyStock: Math.round(safetyStock),
-      inboundConfirmed: inbound?.confirmedUnits ?? 0,
-      ...(inbound ? { inboundExpectedAt: inbound.earliestExpectedAt } : {}),
     }
   }
 

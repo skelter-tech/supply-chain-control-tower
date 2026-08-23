@@ -15,7 +15,6 @@ function proposal(overrides: Partial<TransferProposal> = {}): TransferProposal {
     expectedAvoidedLostSales: 10,
     expectedMarginPreserved: 200,
     sourcePostTransferCoverageHours: 40,
-    destinationPostTransferCoverageHours: 30,
     feasible: true,
     rejectionReasons: [],
     ...overrides,

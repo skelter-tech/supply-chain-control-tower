@@ -25,7 +25,7 @@ function demandProfile(nodeId: string, sku: string): DemandProfile {
 }
 
 function position(nodeId: string, sku: string, onHand: number, safetyStock = 5): InventoryPosition {
-  return { nodeId, sku, onHand, reserved: 0, safetyStock, inboundConfirmed: 0 }
+  return { nodeId, sku, onHand, reserved: 0, safetyStock }
 }
 
 const distributionCenters: DistributionCenter[] = []

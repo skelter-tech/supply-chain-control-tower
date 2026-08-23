@@ -22,7 +22,7 @@ const weekdayFactors = [1, 1, 1, 1, 1, 1, 1]
 describe('simulateHorizon', () => {
   it('consome estoque com a demanda e nunca fica negativo', () => {
     const inventoryPositions: InventoryPosition[] = [
-      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 50, reserved: 0, safetyStock: 10, inboundConfirmed: 0 },
+      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 50, reserved: 0, safetyStock: 10 },
     ]
     const demandRealization = generateDemandRealization(
       [{ nodeId: 'STR-001', sku: 'SKU-0001', avgDailyDemand: 240, demandStdDev: 20, hourlyWeights, weekdayFactors }],
@@ -50,7 +50,7 @@ describe('simulateHorizon', () => {
 
   it('aplica chegada de inbound atrasada (DELAYED) na hora certa', () => {
     const inventoryPositions: InventoryPosition[] = [
-      { nodeId: 'DC-01', sku: 'SKU-0001', onHand: 0, reserved: 0, safetyStock: 0, inboundConfirmed: 0 },
+      { nodeId: 'DC-01', sku: 'SKU-0001', onHand: 0, reserved: 0, safetyStock: 0 },
     ]
     const inboundOrders: InboundOrder[] = [
       {
@@ -82,7 +82,7 @@ describe('simulateHorizon', () => {
 
   it('fill rate 1 e zero lost sales quando o estoque cobre toda a demanda', () => {
     const inventoryPositions: InventoryPosition[] = [
-      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 100_000, reserved: 0, safetyStock: 0, inboundConfirmed: 0 },
+      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 100_000, reserved: 0, safetyStock: 0 },
     ]
     const demandRealization = generateDemandRealization(
       [{ nodeId: 'STR-001', sku: 'SKU-0001', avgDailyDemand: 24, demandStdDev: 5, hourlyWeights, weekdayFactors }],
@@ -108,7 +108,7 @@ describe('simulateHorizon', () => {
 
   it('reserved reduz o disponível para atender demanda', () => {
     const inventoryPositions: InventoryPosition[] = [
-      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 10, reserved: 10, safetyStock: 0, inboundConfirmed: 0 },
+      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 10, reserved: 10, safetyStock: 0 },
     ]
     const demandRealization: Map<string, number> = new Map([['STR-001::SKU-0001::0', 5]])
 
@@ -130,7 +130,7 @@ describe('simulateHorizon', () => {
 
   it('é reprodutível: mesma seed e mesmos inputs produzem o mesmo resultado', () => {
     const inventoryPositions: InventoryPosition[] = [
-      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 30, reserved: 2, safetyStock: 5, inboundConfirmed: 0 },
+      { nodeId: 'STR-001', sku: 'SKU-0001', onHand: 30, reserved: 2, safetyStock: 5 },
     ]
     const demandRealization = generateDemandRealization(
       [{ nodeId: 'STR-001', sku: 'SKU-0001', avgDailyDemand: 20, demandStdDev: 5, hourlyWeights, weekdayFactors }],
